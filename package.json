@@ -1,0 +1,13 @@
+{
+  "name": "least-count-live",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A browser-based Least Count card game with PeerJS live rooms",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c382d">
+  <title>Least Count — Card Table</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Least Count home">
+        <span class="brand-mark" aria-hidden="true">♠</span>
+        <span><strong>LEAST COUNT</strong><small>THE CARD TABLE</small></span>
+      </a>
+      <div class="topbar-note"><span class="live-dot"></span> A game of low numbers</div>
+      <button id="newGameButton" class="quiet-button" type="button">New game</button>
+    </header>
+
+    <section id="setupScreen" class="setup-screen">
+      <div class="setup-art" aria-hidden="true">
+        <div class="art-card art-card-back">LC</div>
+        <div class="art-card art-card-front"><span>Q</span><b>♥</b><i>Q</i></div>
+        <div class="art-stamp">LOW<br>WINS</div>
+      </div>
+      <div class="setup-copy">
+        <p class="eyebrow">A LITTLE LUCK. A LOT OF NERVE.</p>
+        <h1>Keep your<br><em>count low.</em></h1>
+        <p class="setup-description">Collect the fewest points you can, and know when to call the show. First to 150 is out.</p>
+        <div class="setup-controls">
+          <label for="playerName">Your name</label>
+          <input id="playerName" maxlength="20" autocomplete="nickname" value="Player">
+          <label for="playerCount">Players <span>including you (room limit)</span></label>
+          <select id="playerCount">
+            <option value="2">2 players</option>
+            <option value="3">3 players</option>
+            <option value="4" selected>4 players</option>
+            <option value="5">5 players</option>
+            <option value="6">6 players</option>
+          </select>
+          <details class="house-rules">
+            <summary>House rules <span>Customize this table</span></summary>
+            <label class="check-row"><input id="minimumSequence" type="checkbox" checked><span>Sequences need at least 3 cards</span></label>
+            <label class="check-row"><input id="aceAfterKing" type="checkbox"><span>Ace can follow King</span></label>
+            <label class="check-row"><input id="autoShow" type="checkbox" checked><span>Automatically show when a hand is empty</span></label>
+          </details>
+          <button id="createRoomButton" class="primary-button start-button" type="button">Create live room <span aria-hidden="true">→</span></button>
+          <div class="join-controls">
+            <input id="roomCodeInput" maxlength="6" autocomplete="off" placeholder="ROOM CODE" aria-label="Room code">
+            <button id="joinRoomButton" class="secondary-button" type="button">Join room</button>
+          </div>
+          <button id="startGameButton" class="practice-button" type="button">Practice against computers</button>
+        </div>
+        <p class="setup-footnote">Live rooms connect through PeerJS. The host keeps the game open while everyone plays.</p>
+      </div>
+    </section>
+
+    <section id="lobbyScreen" class="lobby-screen" hidden>
+      <p class="eyebrow">YOUR TABLE IS READY</p>
+      <h1>Room <span id="lobbyRoomCode"></span></h1>
+      <p class="lobby-description">Share this invite link with friends. They can join until the game starts.</p>
+      <div class="invite-row">
+        <input id="inviteLink" readonly aria-label="Invite link">
+        <button id="copyInviteButton" class="secondary-button" type="button">Copy link</button>
+      </div>
+      <div class="lobby-roster">
+        <div class="section-title"><h2>At this table</h2><span id="lobbyPlayerCount"></span></div>
+        <ul id="lobbyPlayers" class="lobby-players"></ul>
+      </div>
+      <p id="lobbyStatus" class="lobby-status" role="status">Waiting for another player to join…</p>
+      <div class="lobby-actions">
+        <button id="lobbyStartButton" class="primary-button" type="button" disabled>Start game</button>
+        <button id="lobbyLeaveButton" class="secondary-button" type="button">Leave room</button>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="game-screen" hidden>
+      <div class="game-heading">
+        <div>
+          <p class="eyebrow">ROUND <span id="roundNumber">1</span></p>
+          <h1>The table</h1>
+        </div>
+        <p class="table-tip">Lowest hand wins the round.<br><strong>150 points and you're out.</strong></p>
+      </div>
+
+      <div id="table" class="table" aria-label="Game table">
+        <div id="opponents" class="opponents"></div>
+        <div class="table-center">
+          <div class="pile-area">
+            <button id="drawPile" class="pile draw-pile" type="button" aria-label="Draw one card">
+              <span class="card-back-pattern"><b>LC</b></span>
+              <span id="drawCount" class="pile-count">0</span>
+            </button>
+            <span class="pile-caption">DRAW PILE</span>
+          </div>
+          <div class="table-arrow" aria-hidden="true">↔</div>
+          <div class="pile-area">
+            <div id="discardTop" class="playing-card discard-top" aria-label="Top discard"></div>
+            <span class="pile-caption">DISCARD</span>
+          </div>
+        </div>
+        <div class="table-footer">
+          <div id="turnMessage" class="turn-message" role="status">Your turn. Choose a move.</div>
+          <button id="showButton" class="show-button" type="button">Call a show</button>
+        </div>
+      </div>
+
+      <section class="player-panel">
+        <div class="player-header">
+          <div class="player-identity">
+            <span id="humanAvatar" class="avatar human-avatar">Y</span>
+            <div><strong id="humanName">You</strong><span id="humanMeta">5 cards · 0 pts</span></div>
+          </div>
+          <div class="hand-hint">Click cards in the order you want to play them</div>
+        </div>
+        <div id="humanHand" class="human-hand" aria-label="Your cards"></div>
+        <div class="action-row">
+          <div class="selection-note" id="selectionNote">Select one or more cards</div>
+          <div class="action-buttons">
+            <button id="cancelButton" class="secondary-button" type="button">Cancel</button>
+            <button id="playButton" class="primary-button" type="button">Play cards</button>
+            <button id="drawButton" class="secondary-button draw-action" type="button">Draw from deck</button>
+            <button id="takeDiscardButton" class="secondary-button" type="button" title="Take the previous top discard underneath your played card">Take previous discard</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="lower-row">
+        <div class="activity-panel">
+          <div class="section-title"><h2>At the table</h2><span>RECENT PLAY</span></div>
+          <ol id="activityLog" class="activity-log" aria-live="polite"></ol>
+        </div>
+        <div class="rules-card">
+          <span class="rules-icon">✦</span>
+          <div><strong>Quick rule</strong><p>Play your card first. If it does not match, draw from the deck or take the previous top discard to finish your turn.</p></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="summaryModal" class="modal-backdrop" hidden>
+    <section class="modal-card summary-card" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+      <p class="eyebrow" id="summaryEyebrow">ROUND COMPLETE</p>
+      <h2 id="summaryTitle">The count is in.</h2>
+      <p id="summaryMessage" class="summary-message"></p>
+      <div class="summary-table-wrap">
+        <table class="summary-table">
+          <thead><tr><th>Player</th><th>Hand</th><th>Value</th><th>Penalty</th><th>Round</th><th>Total</th></tr></thead>
+          <tbody id="summaryRows"></tbody>
+        </table>
+      </div>
+      <button id="nextRoundButton" class="primary-button modal-button" type="button">Next round <span>→</span></button>
+      <button id="playAgainButton" class="primary-button modal-button" type="button" hidden>Play again <span>↻</span></button>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
